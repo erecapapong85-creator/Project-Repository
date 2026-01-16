@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>To Do List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Comic Sans MS", sans-serif;
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15)),
+        url("background2.jpg") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 380px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h1 {
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 15px;
+      letter-spacing: 1px;
+    }
+
+    /* Input Bar */
+    .input-bar {
+      display: flex;
+      background: #deb887;
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 15px;
+    }
+
+    .input-bar input {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      outline: none;
+    }
+
+    .input-bar button {
+      background: #f25c54;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      padding: 0 14px;
+      margin-left: 8px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .input-bar button:hover {
+      transform: scale(1.1);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: rgba(255,255,255,0.65);
+      margin-bottom: 10px;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task.completed span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .actions button {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-left: 5px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .actions button:hover {
+      transform: scale(1.15);
+    }
+
+    .done-btn { background: #ffd166; }
+    .clear-btn { background: #ef476f; color: white; }
+
+    .bulk-clear {
+      text-align: center;
+      margin-top: 12px;
+      cursor: pointer;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .bulk-clear i {
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1><i class="fa-solid fa-list-check"></i> To Do List</h1>
+
+    <!-- CREATE -->
+    <div class="input-bar">
+      <input id="taskInput" type="text" placeholder="New task..." />
+      <button onclick="addTask()"><i class="fa-solid fa-fish"></i></button>
+    </div>
+
+    <!-- READ -->
+    <ul id="taskList"></ul>
+
+    <!-- DELETE (Bulk) -->
+    <div class="bulk-clear" onclick="clearCompleted()">
+      <i class="fa-solid fa-broom"></i> Clear Completed (Bulk Delete)
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    // CREATE
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value.trim() === '') return;
+
+      tasks.push({ text: input.value, completed: false });
+      input.value = '';
+      renderTasks();
+    }
+
+    // READ
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+
+        const taskDiv = document.createElement('div');
+        taskDiv.className = 'task' + (task.completed ? ' completed' : '');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.onclick = () => toggleTask(index);
+
+        const span = document.createElement('span');
+        span.textContent = task.text;
+
+        taskDiv.appendChild(checkbox);
+        taskDiv.appendChild(span);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        // UPDATE
+        const doneBtn = document.createElement('button');
+        doneBtn.className = 'done-btn';
+        doneBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+        doneBtn.onclick = () => toggleTask(index);
+
+        // DELETE
+        const clearBtn = document.createElement('button');
+        clearBtn.className = 'clear-btn';
+        clearBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        clearBtn.onclick = () => deleteTask(index);
+
+        actions.appendChild(doneBtn);
+        actions.appendChild(clearBtn);
+
+        li.appendChild(taskDiv);
+        li.appendChild(actions);
+        list.appendChild(li);
+      });
+    }
+
+    // UPDATE
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    // DELETE (Single)
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    // DELETE (Bulk)
+    function clearCompleted() {
+      tasks = tasks.filter(task => !task.completed);
+      renderTasks();
+    }
+  </script>
+</body>
+</html>
